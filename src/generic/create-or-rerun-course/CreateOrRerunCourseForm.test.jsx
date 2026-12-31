@@ -133,6 +133,44 @@ describe('<CreateOrRerunCourseForm />', () => {
   });
 
   describe('handleOnClickCreate', () => {
+    const submitCourse = async (isCreateNewCourse, response) => {
+      const user = userEvent.setup();
+      const initialValues = { displayName: 'Test course', org: 'testX', number: '101', run: '' };
+      const formProps = { ...props, isCreateNewCourse, initialValues };
+      render(<RootWrapper {...formProps} />);
+      await mockStore();
+      axiosMock.onPost(getCreateOrRerunCourseUrl()).reply(200, response);
+
+      const button = isCreateNewCourse ? messages.createButton : messages.rerunCreateButton;
+      await user.type(screen.getByPlaceholderText(messages.courseRunPlaceholder.defaultMessage), '2027');
+      await user.click(screen.getByRole('button', { name: button.defaultMessage }));
+    };
+
+    it('opens Studio Home while the re-run is being created', async () => {
+      await submitCourse(false, { url: '/course/', destination_course_key: 'course-v1:testX+101+2027' });
+
+      await waitFor(() => expect(mockedUsedNavigate).toHaveBeenCalledWith('/home'));
+      expect(mockedUsedNavigate).toHaveBeenCalledTimes(1);
+      expect(axiosMock.history.post).toHaveLength(1);
+      expect(JSON.parse(axiosMock.history.post[0].data).source_course_key).toBe('course-id-mock');
+    });
+
+    it('keeps the re-run form open on a validation error', async () => {
+      await submitCourse(false, { err_msg: 'That run already exists.' });
+
+      expect(await screen.findByText('That run already exists.')).toBeInTheDocument();
+      expect(mockedUsedNavigate).not.toHaveBeenCalled();
+    });
+
+    it('opens the new course without sending a source course key', async () => {
+      const url = '/course/course-v1:testX+101+2027';
+      await submitCourse(true, { url });
+
+      await waitFor(() => expect(mockedUsedNavigate).toHaveBeenCalledWith(url));
+      expect(axiosMock.history.post).toHaveLength(1);
+      expect(JSON.parse(axiosMock.history.post[0].data).source_course_key).toBeUndefined();
+    });
+
     it('should call window.location.assign with url', async () => {
       const user = userEvent.setup();
       render(<RootWrapper {...props} />);

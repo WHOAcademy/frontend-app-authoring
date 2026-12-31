@@ -37,13 +37,18 @@ export function fetchCourseRerunQuery(courseId) {
   };
 }
 
-export function updateCreateOrRerunCourseQuery(courseData) {
+export function updateCreateOrRerunCourseQuery(courseData, isRerun = false) {
   return async (dispatch) => {
     dispatch(updateSavingStatus({ status: RequestStatus.PENDING }));
 
     try {
       const response = await createOrRerunCourse(courseData);
-      dispatch(updateRedirectUrlObj('url' in response ? response : {}));
+      // A queued re-run is not ready to open. Studio Home shows its progress.
+      let redirect = {};
+      if (response.url && !response.errMsg) {
+        redirect = isRerun ? { url: '/home' } : response;
+      }
+      dispatch(updateRedirectUrlObj(redirect));
       dispatch(updatePostErrors('errMsg' in response ? response : {}));
       dispatch(updateSavingStatus({ status: RequestStatus.SUCCESSFUL }));
       return true;

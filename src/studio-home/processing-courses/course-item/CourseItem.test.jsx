@@ -1,5 +1,6 @@
 import React from 'react';
 import { render } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { IntlProvider } from '@edx/frontend-platform/i18n';
 import { initializeMockApp } from '@edx/frontend-platform';
 import { AppProvider } from '@edx/frontend-platform/react';
@@ -17,9 +18,11 @@ let store;
 let axiosMock;
 
 const RootWrapper = (props) => (
-  <AppProvider store={store}>
+  <AppProvider store={store} wrapWithRouter={false}>
     <IntlProvider locale="en" messages={{}}>
-      <CourseItem {...props} />
+      <MemoryRouter basename="/authoring" initialEntries={['/authoring/home']}>
+        <CourseItem {...props} />
+      </MemoryRouter>
     </IntlProvider>
   </AppProvider>
 );
@@ -51,6 +54,12 @@ describe('<CourseItem />', () => {
     axiosMock = new MockAdapter(getAuthenticatedHttpClient());
     axiosMock.onDelete(getCourseNotificationUrl(course.dismissLink)).reply(200);
     await executeThunk(handleDeleteNotificationQuery(course.dismissLink), store.dispatch);
+  });
+
+  it('keeps the refresh link under the Authoring base path', () => {
+    const { getByRole } = render(<RootWrapper {...props} />);
+    const refresh = getByRole('link', { name: messages.itemInProgressFooterHyperlink.defaultMessage });
+    expect(refresh).toHaveAttribute('href', '/authoring/home');
   });
 
   it('renders successfully', () => {
