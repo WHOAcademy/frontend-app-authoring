@@ -2,6 +2,7 @@
 // <EditorPage> as its parent, so they are tested together in EditorPage.test.tsx
 import React from 'react';
 import { useDispatch } from 'react-redux';
+import { getConfig } from '@edx/frontend-platform';
 
 import * as hooks from './hooks';
 
@@ -38,7 +39,8 @@ const Editor: React.FC<Props> = ({
     },
   });
 
-  const EditorComponent = supportedEditors[blockType];
+  // env.config.jsx can add editors for other block types: `editorPlugins: { my_block: MyEditor }`.
+  const EditorComponent = supportedEditors[blockType] ?? getConfig().editorPlugins?.[blockType];
 
   // Do not load editor until everything is initialized.
   if (loading) {

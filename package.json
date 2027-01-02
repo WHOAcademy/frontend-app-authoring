@@ -101,7 +101,7 @@
     "uuid": "^11.1.0",
     "xmlchecker": "^0.1.0",
     "yup": "0.32.11",
-    "@edx/frontend-plugin-authoring": "git+ssh://git@github.com/WHOAcademy/frontend-plugin-authoring.git#feat/run-build"
+    "@edx/frontend-plugin-authoring": "git+ssh://git@github.com/WHOAcademy/frontend-plugin-authoring.git#main"
   },
   "overrides": {
     "react-intl": "6.8.9",
